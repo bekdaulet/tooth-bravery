@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Twinkle: a smiling tooth with fairy wings and a crown, on a 108dp adaptive canvas -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- wings -->
+    <path android:fillColor="#E1F5FE" android:strokeColor="#81D4FA" android:strokeWidth="1.5"
+        android:pathData="M38,52 C24,38 18,52 26,60 C30,64 36,60 38,56z" />
+    <path android:fillColor="#E1F5FE" android:strokeColor="#81D4FA" android:strokeWidth="1.5"
+        android:pathData="M70,52 C84,38 90,52 82,60 C78,64 72,60 70,56z" />
+    <!-- tooth body with two roots -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#9575CD" android:strokeWidth="2"
+        android:pathData="M40,44 C40,34 50,34 54,38 C58,34 68,34 68,44 C68,56 66,62 64,74 C63,79 58,79 57,74 L55,66 C54.5,64 53.5,64 53,66 L51,74 C50,79 45,79 44,74 C42,62 40,56 40,44z" />
+    <!-- crown -->
+    <path android:fillColor="#FFD54F"
+        android:pathData="M46,34 L48,26 L52,31 L54,24 L56,31 L60,26 L62,34z" />
+    <!-- eyes -->
+    <path android:fillColor="#4A3B6B" android:pathData="M47,49 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0z" />
+    <path android:fillColor="#4A3B6B" android:pathData="M56,49 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0z" />
+    <!-- cheeks -->
+    <path android:fillColor="#F8BBD0" android:pathData="M43,54 a2.5,2 0 1,0 5,0 a2.5,2 0 1,0 -5,0z" />
+    <path android:fillColor="#F8BBD0" android:pathData="M60,54 a2.5,2 0 1,0 5,0 a2.5,2 0 1,0 -5,0z" />
+    <!-- smile -->
+    <path android:fillColor="#4A3B6B" android:pathData="M49,55 Q54,61 59,55 Q54,58 49,55z" />
+    <!-- wand -->
+    <path android:fillColor="#9575CD" android:pathData="M70,62 L80,44 L82,45 L72,63z" />
+    <path android:fillColor="#FFD54F"
+        android:pathData="M81,36 L83,41 L88,41 L84,44 L86,49 L81,46 L76,49 L78,44 L74,41 L79,41z" />
+</vector>

@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tooth Bravery</title>
+<style>
+  :root{
+    --bg:#F3F0FF; --card:#fff; --ink:#3A2E5C; --muted:#8A80A8;
+    --purple:#7E57C2; --purple-d:#5E35B1; --lilac:#EDE7F6; --gold:#FFD54F; --pink:#F48FB1;
+    --green:#66BB6A; --red:#E57373; --shadow:0 4px 0 rgba(58,46,92,.13); --r:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Nunito","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;overflow:hidden}
+  #app{position:absolute;inset:0;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--purple);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.1);z-index:2}
+  header h1{margin:0;font-size:25px;flex:1}
+  .pill{background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:18px}
+  main{flex:1;overflow-y:auto;padding:18px;padding-bottom:110px}
+  .wrap{max-width:760px;margin:0 auto}
+  nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -3px 0 rgba(0,0,0,.06);padding:8px 6px;z-index:3}
+  nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px}
+  nav button .i{font-size:30px;line-height:1}
+  nav button.on{color:var(--purple-d);background:var(--lilac)}
+  .card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  h2{margin:4px 0 12px;font-size:25px} h3{margin:0 0 10px;font-size:19px}
+  .big-btn{display:block;width:100%;border:0;border-radius:32px;padding:24px 10px;font:inherit;font-size:28px;font-weight:900;color:#fff;background:var(--purple);box-shadow:0 8px 0 var(--purple-d);margin:8px 0 18px}
+  .big-btn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--purple-d)}
+  .btn{border:0;border-radius:18px;padding:14px 20px;font:inherit;font-size:19px;font-weight:800;background:var(--gold);color:var(--ink);box-shadow:var(--shadow)}
+  .btn:active{transform:translateY(3px);box-shadow:none}
+  .btn.green{background:var(--green);color:#fff} .btn.red{background:var(--red);color:#fff}
+  .btn.purple{background:var(--purple);color:#fff} .btn.ghost{background:var(--lilac)}
+  .btn:disabled{opacity:.4}
+  .row{display:flex;gap:12px;flex-wrap:wrap} .row>*{flex:1}
+  .center{text-align:center}
+  .note{color:var(--muted);font-size:14px;font-weight:600}
+  .bubble{background:#fff;border-radius:20px;padding:14px 16px;font-size:20px;font-weight:700;box-shadow:var(--shadow)}
+  .fairy-row{display:flex;align-items:center;gap:14px}
+  .fairy-row svg{flex:0 0 auto}
+  .float{animation:float 3s ease-in-out infinite}
+  @keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}
+  .wing{transform-box:fill-box;animation:flap .35s ease-in-out infinite alternate}
+  .wing.l{transform-origin:100% 60%} .wing.r{transform-origin:0% 60%}
+  @keyframes flap{to{transform:scaleX(.7)}}
+  .stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:var(--lilac);border-radius:18px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:30px} .stat span{font-size:14px;color:var(--muted);font-weight:700}
+  .photo{width:100%;border-radius:20px;display:block;background:var(--lilac);aspect-ratio:4/3;object-fit:cover}
+  .photo-ph{width:100%;aspect-ratio:4/3;border-radius:20px;background:var(--lilac);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:80px;color:var(--muted)}
+  .photo,.photo-ph{max-height:380px}
+  .photo-ph span{font-size:17px;font-weight:800}
+  .cam{position:relative;border-radius:22px;overflow:hidden;background:#222;aspect-ratio:4/3}
+  .cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
+  .cam video{transform:scaleX(-1)}
+  .cam .guide{position:absolute;left:22%;right:22%;top:46%;height:30%;border:5px dashed rgba(255,255,255,.85);border-radius:0 0 50% 50% / 0 0 100% 100%;pointer-events:none}
+  .cam .tip{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-weight:800;font-size:18px;text-shadow:0 2px 4px #000}
+  .flash{position:fixed;inset:0;background:#fff;z-index:40;animation:fl .35s forwards;pointer-events:none}
+  @keyframes fl{to{opacity:0}}
+  .numdisp{font-size:96px;font-weight:900;text-align:center;line-height:1.1;min-height:110px;color:var(--purple-d)}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:420px;margin:0 auto}
+  .pad button{border:0;border-radius:20px;background:var(--lilac);font:inherit;font-size:38px;font-weight:900;padding:14px 0;color:var(--ink);box-shadow:var(--shadow)}
+  .pad button:active{transform:translateY(3px);box-shadow:none}
+  .lesson-list .item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:18px;background:var(--lilac);margin-bottom:10px;font-size:19px;font-weight:800}
+  .lesson-list .item .e{font-size:40px}
+  .lesson-list .item .t{flex:1}
+  .lesson-list .item.next{outline:4px solid var(--gold)}
+  .dots{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+  .dots i{width:28px;height:8px;border-radius:4px;background:#D9D2EE}
+  .dots i.on{background:var(--purple)}
+  .slide-art{font-size:110px;text-align:center;line-height:1.2;margin:6px 0}
+  .slide-text{font-size:25px;font-weight:800;text-align:center;line-height:1.35;margin:8px 4px 18px}
+  .opt{display:block;width:100%;border:4px solid transparent;background:var(--lilac);border-radius:20px;padding:16px;margin-bottom:12px;font:inherit;font-size:21px;font-weight:800;color:var(--ink);text-align:left}
+  .opt.right{border-color:var(--green);background:#E8F5E9}
+  .opt.wrong{border-color:var(--red);background:#FFEBEE;animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .breathe-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+  .breathe{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#D1C4E9,#9575CD);display:flex;align-items:center;justify-content:center;font-size:70px;transform:scale(.55);box-shadow:0 0 40px #B39DDB}
+  .breathe.in{transition:transform 4s ease-in-out;transform:scale(1)}
+  .breathe.out{transition:transform 5s ease-in-out;transform:scale(.55)}
+  .breathe-text{font-size:28px;font-weight:900;text-align:center;min-height:40px}
+  .diary{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .dcard{background:var(--lilac);border-radius:18px;padding:8px;text-align:center;font-weight:800}
+  .dcard .th{width:100%;aspect-ratio:4/3;border-radius:14px;background:#D9D2EE;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:50px}
+  .dcard small{display:block;color:var(--muted);font-size:13px}
+  .overlay{position:fixed;inset:0;background:rgba(58,46,92,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+  .modal{background:#fff;border-radius:28px;padding:24px;max-width:540px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.15);max-height:92vh;overflow:auto}
+  .modal .e{font-size:84px;display:block;animation:pop .5s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes pop{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+  .flyin{animation:flyin 1.2s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes flyin{from{transform:translate(-120vw,-40vh) rotate(-40deg) scale(.4)}to{transform:none}}
+  .sparkle{position:fixed;top:-20px;font-size:28px;z-index:30;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  input[type=text]{width:100%;font:inherit;font-size:22px;padding:14px 16px;border-radius:18px;border:3px solid var(--lilac);outline:none;user-select:text}
+  .toggle{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:18px;padding:8px 0;gap:10px}
+  .warn{background:#FFF8E1;border-left:6px solid var(--gold);padding:12px 14px;border-radius:12px;font-weight:700;text-align:left;margin-top:10px}
+  ul.tips{padding-left:22px;margin:6px 0} ul.tips li{margin:6px 0;font-weight:600}
+  .bedroom{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(#FFF3E0,#FCE4EC);transition:background 1.5s}
+  .bedroom.night{background:linear-gradient(#1A237E,#4A148C)}
+  .bedroom .bed{position:absolute;left:0;right:0;bottom:0;width:100%}
+  .bedroom .sky{position:absolute;top:12px;right:22px;font-size:54px;transition:opacity 1s}
+  .bedroom.night .sky{opacity:0}
+  .bedroom .stars{position:absolute;top:18px;left:22px;font-size:28px;letter-spacing:22px;opacity:0;transition:opacity 1.5s}
+  .bedroom.night .stars{opacity:1}
+  .bedroom .zzz{position:absolute;top:14%;right:14%;font-size:30px;font-weight:900;color:#fff;opacity:0;transition:opacity 1s}
+  .bedroom.night .zzz{opacity:.85}
+  .bedroom::after{content:'🌙';position:absolute;top:10px;right:22px;font-size:54px;opacity:0;transition:opacity 1.5s}
+  .bedroom.night::after{opacity:1}
+  .ptooth{position:absolute;left:50%;top:88%;font-size:64px;transform:translate(-50%,-50%);opacity:0;transition:all 1.3s ease-in-out}
+  .ptooth.show{opacity:1;top:80%}
+  .ptooth.under{top:64%;opacity:0;transform:translate(-50%,-50%) scale(.4)}
+  .pcoin{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) scale(0);transition:transform .7s cubic-bezier(.3,1.8,.5,1)}
+  .pcoin.show{transform:translate(-50%,-50%) scale(1)}
+  .pcoin.tap{animation:coinpulse 1s ease-in-out infinite;cursor:pointer}
+  @keyframes coinpulse{50%{filter:drop-shadow(0 0 14px #FFD54F)}}
+  .pfairy{position:absolute;left:-35%;top:30%;transition:left 2.2s ease-in-out,top 2.2s ease-in-out}
+  .pfairy.at{left:37%;top:16%} .pfairy.gone{left:115%;top:-20%}
+  .ptext{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:78%;text-align:center;font-size:21px;font-weight:900;color:#fff;background:rgba(58,46,92,.78);border-radius:16px;padding:6px 14px}
+  .ptext:empty{display:none}
+  .coins{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .scared{position:fixed;right:16px;bottom:16px;z-index:5;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:900;font-size:17px;background:#fff;color:var(--purple-d);box-shadow:0 4px 12px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1 id="title">Tooth Bravery</h1><div class="pill" id="starPill">⭐ 0</div></header>
+  <main><div class="wrap" id="view"></div></main>
+  <nav id="nav">
+    <button data-tab="home"><span class="i">🏠</span>Home</button>
+    <button data-tab="lessons"><span class="i">📖</span>Lessons</button>
+    <button data-tab="pillow"><span class="i">🛏️</span>Pillow</button>
+    <button data-tab="diary"><span class="i">📔</span>Diary</button>
+    <button data-tab="calm"><span class="i">🌬️</span>Calm</button>
+    <button data-tab="grownups"><span class="i">🔒</span>Grown-ups</button>
+  </nav>
+</div>
+<button class="scared" id="scaredBtn" style="display:none">🌬️ I feel scared</button>
+
+<script>
+/* ================= Storage ================= */
+const KEY='toothbravery.v1';
+const DEF={ name:'', askedName:false, stars:0, voice:true, sound:true, entries:[], done:{}, pos:null, coins:0, pillowTeeth:0 };
+let S=load();
+function load(){ try{ return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {...DEF}; } }
+function save(){ localStorage.setItem(KEY,JSON.stringify(S)); }
+
+// Photos live in IndexedDB (too big for localStorage).
+const DB={ db:null,
+  open(){ return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{ const r=indexedDB.open('toothbravery',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('photos'); r.onsuccess=()=>{this.db=r.result;res(this.db);}; r.onerror=()=>rej(r.error); }); },
+  async run(mode,fn){ const db=await this.open(); return new Promise((res,rej)=>{ const tx=db.transaction('photos',mode); const st=tx.objectStore('photos'); const rq=fn(st); tx.oncomplete=()=>res(rq&&rq.result); tx.onerror=()=>rej(tx.error); }); },
+  put(id,data){ return this.run('readwrite',st=>st.put(data,id)); },
+  get(id){ return this.run('readonly',st=>st.get(id)); },
+  del(id){ return this.run('readwrite',st=>st.delete(id)); },
+  clear(){ return this.run('readwrite',st=>st.clear()); },
+};
+function loadPhotos(){ // fill every <img data-photo="id"> on screen
+  document.querySelectorAll('[data-photo]').forEach(async el=>{
+    try{ const d=await DB.get(el.dataset.photo); if(d){ if(el.tagName==='IMG') el.src=d; else el.outerHTML=`<img class="${el.className}" src="${d}">`; } }catch(e){}
+  });
+}
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=t=>new Date(t).toLocaleDateString([], {day:'numeric',month:'short',year:'numeric'});
+const lastGaps=()=>S.entries.length?S.entries[S.entries.length-1].gaps:0;
+function appVersion(){ try{ if(window.Android&&Android.appVersion) return Android.appVersion(); }catch(e){} return 'web preview'; }
+
+/* ================= Voice & sounds ================= */
+function voiceOn(){ return S.sound && S.voice; }
+function stopSpeak(){ try{ if(window.Android&&Android.stopSpeak) Android.stopSpeak(); else if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} }
+function say(text){
+  if(!voiceOn()) return;
+  const clean=text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'');
+  try{ if(window.Android&&Android.speak&&Android.speak(clean)) return; }catch(e){}
+  try{ if(window.speechSynthesis){ const u=new SpeechSynthesisUtterance(clean); u.pitch=1.2; u.rate=.9; u.lang='en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u);} }catch(e){}
+}
+let AC=null;
+function tone(f,d=.12,type='sine',when=0,vol=.13){ if(!S.sound) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+when; o.type=type; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d);}catch(e){} }
+const sfx={
+  tap:()=>tone(700,.06,'triangle'),
+  twinkle:()=>[1319,1568,2093,2637].forEach((f,i)=>tone(f,.25,'sine',i*.08,.08)),
+  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',i*.1,.12)),
+  oops:()=>tone(240,.18,'sine'),
+  snap:()=>{tone(2000,.03,'square',0,.06);tone(1200,.05,'square',.04,.05);},
+};
+
+/* ================= Twinkle the Tooth Fairy ================= */
+function fairy(size=110, extra=''){
+  return `<svg width="${size}" height="${size}" viewBox="14 18 80 72" class="float ${extra}">
+    <path class="wing l" fill="#E1F5FE" stroke="#81D4FA" stroke-width="1.5" d="M38,52 C24,38 18,52 26,60 C30,64 36,60 38,56z"/>
+    <path class="wing r" fill="#E1F5FE" stroke="#81D4FA" stroke-width="1.5" d="M70,52 C84,38 90,52 82,60 C78,64 72,60 70,56z"/>
+    <path fill="#fff" stroke="#9575CD" stroke-width="2" d="M40,44 C40,34 50,34 54,38 C58,34 68,34 68,44 C68,56 66,62 64,74 C63,79 58,79 57,74 L55,66 C54.5,64 53.5,64 53,66 L51,74 C50,79 45,79 44,74 C42,62 40,56 40,44z"/>
+    <path fill="#FFD54F" d="M46,34 L48,26 L52,31 L54,24 L56,31 L60,26 L62,34z"/>
+    <circle cx="49.6" cy="49" r="2.6" fill="#4A3B6B"/><circle cx="58.6" cy="49" r="2.6" fill="#4A3B6B"/>
+    <circle cx="50.4" cy="48.2" r=".9" fill="#fff"/><circle cx="59.4" cy="48.2" r=".9" fill="#fff"/>
+    <ellipse cx="45.5" cy="54" rx="2.5" ry="2" fill="#F8BBD0"/><ellipse cx="62.5" cy="54" rx="2.5" ry="2" fill="#F8BBD0"/>
+    <path fill="#4A3B6B" d="M49,55 Q54,61 59,55 Q54,58 49,55z"/>
+    <path fill="#9575CD" d="M70,62 L80,44 L82,45 L72,63z"/>
+    <path fill="#FFD54F" d="M81,36 L83,41 L88,41 L84,44 L86,49 L81,46 L76,49 L78,44 L74,41 L79,41z"/>
+  </svg>`;
+}
+function fairySays(text, size=100){ return `<div class="card fairy-row">${fairy(size)}<div class="bubble" style="flex:1">${text}</div></div>`; }
+
+/* ================= Lessons ================= */
+const LESSONS=[
+ {id:'why', e:'🦷', title:'Why do teeth wiggle?', slides:[
+   {a:'👶🦷', t:'When you were a baby, your first teeth grew in. They are called baby teeth.'},
+   {a:'🌱', t:'Now you are growing! Under each baby tooth, a big new tooth is getting ready.'},
+   {a:'⬆️🦷', t:'The big tooth slowly pushes up. The baby tooth\'s roots melt away, so it gets wiggly.'},
+   {a:'💪😄', t:'So a wiggly tooth is good news. It means you are growing up!'}],
+  quiz:{q:'Why does a tooth get wiggly?', o:['A big new tooth is coming','Because I did something wrong','Because it is broken'], c:0, why:'Yes! Wiggly means a big tooth is on its way.'}},
+ {id:'hurt', e:'🤔', title:'Does it hurt?', slides:[
+   {a:'🪶', t:'Most of the time, a wiggly tooth does not hurt. It just feels funny, like a tickle.'},
+   {a:'🍎', t:'When the tooth is ready, it comes out very easily. Sometimes all by itself!'},
+   {a:'🩹', t:'Sometimes there is a tiny bit of blood. That\'s okay. It is like a little scratch.'},
+   {a:'🧻', t:'Bite gently on a clean tissue for a few minutes, and it stops. Then tell a grown-up how brave you were!'}],
+  quiz:{q:'If you see a tiny bit of blood, what can you do?', o:['Eat a big sandwich','Bite gently on a clean tissue','Hide under the bed'], c:1, why:'Right! A clean tissue and a little bite, and it stops.'}},
+ {id:'boss', e:'👑', title:'You are the boss of your tooth', slides:[
+   {a:'👑', t:'Your tooth belongs to you. YOU are the boss. Nobody pulls it if you don\'t want.'},
+   {a:'🧼', t:'If you want to wiggle it, wash your hands first.'},
+   {a:'👅', t:'Wiggle very gently with your tongue or a clean finger. A tiny wiggle is enough!'},
+   {a:'✋', t:'If it feels ouchy, stop. You can try again another day. Your tooth will wait for you.'}],
+  quiz:{q:'Who is the boss of your wiggly tooth?', o:['The tooth','Me!','Nobody'], c:1, why:'Yes! You are the boss. You decide.'}},
+ {id:'breathe', e:'🌬️', title:'Brave breathing', slides:[
+   {a:'😟➡️😊', t:'Sometimes we feel scared. That\'s okay! Even superheroes feel scared sometimes.'},
+   {a:'🌸', t:'Here is a magic trick. Smell a flower: breathe in slowly through your nose.'},
+   {a:'🕯️', t:'Now blow out a candle: breathe out slowly through your mouth.'},
+   {breathe:3, t:'Let\'s try it 3 times together!'}],
+  quiz:{q:'What helps when you feel scared?', o:['Slow brave breathing','Holding my breath','Running really fast'], c:0, why:'That\'s it! Smell the flower, blow the candle.'}},
+ {id:'out', e:'🎉', title:'When the tooth comes out', slides:[
+   {a:'🎉', t:'One day your tooth will come out. Maybe when you eat, maybe when you wiggle, maybe even when you sleep!'},
+   {a:'💧', t:'Rinse your mouth with some water. Your gum might feel a bit soft. That is normal.'},
+   {a:'📦', t:'Keep your tooth safe in a little box or envelope, and show it to your grown-up!'},
+   {a:'🧚✨', t:'Put it under your pillow, the real one and the one in this app. I will fly by and leave a fairy coin!'}],
+  quiz:{q:'What do you do with your tooth when it comes out?', o:['Throw it in the bin','Eat it','Keep it safe for the Tooth Fairy'], c:2, why:'Yes! I love collecting brave teeth!'}},
+ {id:'new', e:'😁', title:'Hello, big tooth!', slides:[
+   {a:'👅', t:'The gap may feel funny with your tongue. It is fun to explore!'},
+   {a:'🌱🦷', t:'Soon a big new tooth will peek out. It can take a few weeks or a few months.'},
+   {a:'〰️', t:'New big teeth have bumpy edges, like little waves. That is normal!'},
+   {a:'🪥', t:'Brush your new tooth gently, morning and night. It has to last your whole life!'}],
+  quiz:{q:'When should you brush your teeth?', o:['Once a week','Morning and night','Never'], c:1, why:'Super! Morning and night keeps big teeth strong.'}},
+];
+const doneCount=()=>LESSONS.filter(l=>S.done[l.id]).length;
+const nextLesson=()=>LESSONS.find(l=>!S.done[l.id]);
+
+/* ================= Router ================= */
+const view=document.getElementById('view');
+let tab='home', flow=null, lesson=null, modalOpen=null, camStream=null, breatheTimer=null;
+function go(t){ tab=t; flow=null; lesson=null; render(); document.querySelector('main').scrollTop=0; }
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ sfx.tap(); go(b.dataset.tab); });
+document.getElementById('scaredBtn').onclick=()=>{ sfx.tap(); openCalm(); };
+
+function render(){
+  if(!(flow&&flow.step==='photo')) stopCam();
+  if(tab!=='calm') stopBreathe();
+  stopSpeak();
+  const busy=!!(flow||lesson);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab&&!busy));
+  document.getElementById('nav').style.display=busy?'none':'flex';
+  document.getElementById('scaredBtn').style.display=busy?'block':'none';
+  document.getElementById('starPill').textContent='⭐ '+S.stars;
+  document.getElementById('title').textContent=S.name?`${S.name}'s Tooth Bravery`:'Tooth Bravery';
+  if(flow) return renderFlow();
+  if(lesson) return renderLesson();
+  ({home:renderHome,lessons:renderLessons,pillow:renderPillow,diary:renderDiary,calm:renderCalm,grownups:renderGrown})[tab]();
+  loadPhotos();
+}
+window.onAndroidBack=function(){
+  if(modalOpen){ closeModal(); return true; }
+  if(flow){ flowBack(); return true; }
+  if(lesson){ lessonBack(); return true; }
+  if(tab!=='home'){ go('home'); return true; }
+  return false;
+};
+
+/* ================= Home ================= */
+function renderHome(){
+  if(!S.name&&!S.askedName) return askName();
+  const last=[...S.entries].reverse().find(e=>e.photo);
+  const nl=nextLesson();
+  view.innerHTML=`
+    ${fairySays(`Hi${S.name?' '+esc(S.name):''}! I'm Twinkle, the Tooth Fairy. ✨ Let's be brave together!`)}
+    <div class="card">
+      ${last?`<img class="photo" data-photo="${last.photo}" alt="">`:`<div class="photo-ph">😁<span>Take a photo of your smile!</span></div>`}
+      <div class="stats3" style="margin-top:14px">
+        <div class="stat"><b>${lastGaps()}</b><span>gaps</span></div>
+        <div class="stat"><b>${doneCount()}/${LESSONS.length}</b><span>lessons</span></div>
+        <div class="stat"><b>${S.coins||0}</b><span>🪙 fairy coins</span></div>
+      </div>
+    </div>
+    ${S.pillowTeeth?`<button class="btn" id="bPillow" style="width:100%;font-size:21px;padding:18px;margin-bottom:12px">🦷 A tooth is waiting for your pillow! 🛏️</button>`:''}
+    <button class="big-btn" id="checkin">✨ Start my check-in</button>
+    <div class="row">
+      <button class="btn ghost" id="bPhoto">📸 Photo</button>
+      <button class="btn ghost" id="bGap">🕳️ Gap button</button>
+      <button class="btn ghost" id="bLesson">📖 Continue lesson</button>
+    </div>
+    <p class="note center" style="margin-top:20px">${nl?`Next lesson: ${nl.e} ${nl.title}`:'All lessons done! 🏆'} · version ${esc(appVersion())}</p>`;
+  const bp=document.getElementById('bPillow'); if(bp) bp.onclick=()=>{ sfx.twinkle(); go('pillow'); };
+  document.getElementById('checkin').onclick=()=>{ sfx.twinkle(); startFlow('photo'); };
+  document.getElementById('bPhoto').onclick=()=>{ sfx.tap(); startFlow('photo'); };
+  document.getElementById('bGap').onclick=()=>{ sfx.tap(); startFlow('gap'); };
+  document.getElementById('bLesson').onclick=()=>{ sfx.tap(); continueLesson(); };
+  say(`Hi${S.name?' '+S.name:''}! I'm Twinkle, the Tooth Fairy. Let's be brave together!`);
+}
+function askName(){
+  view.innerHTML=`<div class="card center">${fairy(160)}
+    <h2>Hello! I'm Twinkle, the Tooth Fairy!</h2>
+    <p style="font-size:20px;font-weight:700">I help kids be brave with wiggly teeth. What's your name?</p>
+    <input type="text" id="nm" maxlength="16" placeholder="Your name">
+    <div class="row" style="margin-top:14px"><button class="btn ghost" id="skip">Skip</button><button class="btn green" id="ok">Let's go! ✨</button></div></div>`;
+  document.getElementById('ok').onclick=()=>{ S.name=document.getElementById('nm').value.trim(); S.askedName=true; save(); sfx.twinkle(); render(); };
+  document.getElementById('skip').onclick=()=>{ S.askedName=true; save(); render(); };
+  say("Hello! I'm Twinkle, the Tooth Fairy! What's your name?");
+}
+
+/* ================= Check-in: photo → gap button → how many → continue lesson ================= */
+function startFlow(step){ flow={step, photo:null, preview:null, gaps:'', camError:null}; render(); }
+function flowBack(){
+  if(flow.step==='count'){ flow.step='gap'; render(); return; }
+  if(flow.step==='gap' && flow.cameFromPhoto){ flow.step='photo'; flow.preview=null; flow.cameFromPhoto=false; render(); return; }
+  flow=null; render();
+}
+function renderFlow(){
+  const f=flow;
+  if(f.step==='photo') return renderPhoto(f);
+  if(f.step==='gap'){
+    view.innerHTML=`${fairySays('Do you have any gaps in your teeth? A gap is where a baby tooth came out.')}
+      <button class="big-btn" id="gapBtn" style="font-size:34px">🕳️ Gap button</button>
+      <button class="btn ghost" id="noGap" style="width:100%;font-size:21px;padding:18px">😁 No gaps yet</button>
+      <button class="btn ghost" id="back" style="width:100%;margin-top:14px">⬅ Back</button>`;
+    document.getElementById('gapBtn').onclick=()=>{ sfx.tap(); f.step='count'; f.gaps=''; render(); };
+    document.getElementById('noGap').onclick=()=>{ sfx.tap(); finishCheckin(0); };
+    document.getElementById('back').onclick=()=>{ sfx.tap(); flowBack(); };
+    say('Do you have any gaps in your teeth?');
+    return;
+  }
+  if(f.step==='count'){
+    const n=f.gaps;
+    view.innerHTML=`${fairySays('How many gaps do you have? Write the number!')}
+      <div class="card"><div class="numdisp">${n===''?'?':n}</div>
+      <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}</button>`).join('')}
+        <button data-d="del">⌫</button><button data-d="0">0</button><button data-d="clr" style="font-size:22px">Clear</button></div></div>
+      <button class="big-btn" id="cont" ${n===''?'disabled style="opacity:.4"':''}>📖 Continue lesson ➜</button>
+      <button class="btn ghost" id="back" style="width:100%">⬅ Back</button>`;
+    document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ sfx.tap(); const d=b.dataset.d;
+      if(d==='del') f.gaps=f.gaps.slice(0,-1); else if(d==='clr') f.gaps=''; else if(f.gaps.length<2) f.gaps=(f.gaps==='0'?'':f.gaps)+d;
+      if(+f.gaps>20) f.gaps='20';
+      render(); if(f.gaps!=='') say(f.gaps); });
+    document.getElementById('cont').onclick=()=>{ if(f.gaps===''){ sfx.oops(); return; } finishCheckin(+f.gaps); };
+    document.getElementById('back').onclick=()=>{ sfx.tap(); flowBack(); };
+    if(n==='') say('How many gaps do you have? Write the number!');
+  }
+}
+async function finishCheckin(gaps){
+  const f=flow, before=lastGaps(), hadEntries=S.entries.length>0;
+  const entry={id:Date.now(), date:Date.now(), gaps, photo:null};
+  if(f.preview){ entry.photo='p'+entry.id; try{ await DB.put(entry.photo,f.preview); }catch(e){ entry.photo=null; } }
+  S.entries.push(entry);
+  let stars=1; S.stars+=stars;
+  const newGap = hadEntries && gaps>before;
+  if(newGap){ S.stars+=3; stars+=3; S.pillowTeeth=(S.pillowTeeth||0)+(gaps-before); }
+  save(); flow=null;
+  const after=()=>continueLesson();
+  if(newGap){
+    sfx.win(); sparkles();
+    modal(`<div class="flyin">${fairy(170)}</div><h2>A tooth came out! 🎉</h2>
+      <p style="font-size:21px;font-weight:800">You were SO brave${S.name?', '+esc(S.name):''}! I'm very proud of you. Here are 3 fairy stars! ⭐⭐⭐</p>
+      <p style="font-size:18px;font-weight:700">Put your tooth under the pillow, and I'll bring you a fairy coin! 🪙</p>
+      <button class="big-btn" id="mpillow" style="margin:10px 0">🛏️ Go to my pillow</button>
+      <button class="btn ghost" style="width:100%" id="mok">📖 Continue lesson</button>`);
+    say(`A tooth came out! You were so brave${S.name?', '+S.name:''}! I'm very proud of you!`);
+  } else {
+    sfx.twinkle();
+    modal(`<span class="e">✨</span><h2>Saved! +1 ⭐</h2>
+      <p style="font-size:20px;font-weight:800">${gaps===0?'No gaps yet. Your teeth are getting ready!':`${gaps} gap${gaps>1?'s':''}. Great job counting!`}</p>
+      <button class="btn purple" style="width:100%;margin-top:12px" id="mok">📖 Continue lesson</button>`);
+    say(gaps===0?'Saved! Your teeth are getting ready.':`Saved! ${gaps} gap${gaps>1?'s':''}. Great job counting!`);
+  }
+  document.getElementById('mok').onclick=()=>{ closeModal(); after(); };
+  const mp=document.getElementById('mpillow'); if(mp) mp.onclick=()=>{ closeModal(); go('pillow'); };
+}
+
+/* ---- camera ---- */
+async function startCam(){
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
+    const v=document.getElementById('vid'); if(v){ v.srcObject=camStream; await v.play().catch(()=>{}); }
+  }catch(e){ if(flow){ flow.camError=true; render(); } }
+}
+function stopCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
+function renderPhoto(f){
+  if(f.preview){
+    view.innerHTML=`${fairySays('What a lovely smile! Do you want to keep this photo?')}
+      <div class="cam"><img src="${f.preview}"></div>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" id="again">🔄 Try again</button><button class="btn green" id="keep" style="flex:2">👍 Keep it!</button></div>`;
+    document.getElementById('again').onclick=()=>{ sfx.tap(); f.preview=null; render(); };
+    document.getElementById('keep').onclick=()=>{ sfx.twinkle(); f.step='gap'; f.cameFromPhoto=true; render(); };
+    say('What a lovely smile! Do you want to keep this photo?');
+    return;
+  }
+  if(f.camError){
+    view.innerHTML=`${fairySays('Oops, I can\'t open the camera. You can pick a photo instead, or skip.')}
+      <div class="card center"><label class="btn purple" style="display:inline-block">🖼️ Pick a photo<input type="file" accept="image/*" id="pick" style="display:none"></label></div>
+      <div class="row"><button class="btn ghost" id="cancel">⬅ Back</button><button class="btn ghost" id="skip">Skip photo ➜</button></div>`;
+    document.getElementById('pick').onchange=e=>{ const file=e.target.files[0]; if(!file) return;
+      const img=new Image(); img.onload=()=>{ f.preview=shrink(img,img.naturalWidth,img.naturalHeight,false); render(); }; img.src=URL.createObjectURL(file); };
+  } else {
+    view.innerHTML=`${fairySays('Show me your teeth! Big smile, and put your teeth inside the smile line. 😁')}
+      <div class="cam"><video id="vid" playsinline muted autoplay></video><div class="guide"></div><div class="tip">Say cheese! 🧀</div></div>
+      <button class="big-btn" id="snap" style="margin-top:16px">📸 Snap!</button>
+      <div class="row"><button class="btn ghost" id="cancel">⬅ Back</button><button class="btn ghost" id="skip">Skip photo ➜</button></div>`;
+    document.getElementById('snap').onclick=()=>{
+      const v=document.getElementById('vid'); if(!v||!v.videoWidth){ sfx.oops(); return; }
+      sfx.snap(); const fl=document.createElement('div'); fl.className='flash'; document.body.appendChild(fl); setTimeout(()=>fl.remove(),400);
+      f.preview=shrink(v,v.videoWidth,v.videoHeight,true); stopCam(); render(); };
+    startCam();
+    say('Show me your teeth! Big smile!');
+  }
+  document.getElementById('cancel').onclick=()=>{ sfx.tap(); flow=null; render(); };
+  document.getElementById('skip').onclick=()=>{ sfx.tap(); f.step='gap'; f.cameFromPhoto=true; render(); };
+}
+function shrink(src,w,h,mirror){
+  const scale=Math.min(1,800/w), cv=document.createElement('canvas'); cv.width=Math.round(w*scale); cv.height=Math.round(h*scale);
+  const ctx=cv.getContext('2d'); if(mirror){ ctx.translate(cv.width,0); ctx.scale(-1,1); }
+  ctx.drawImage(src,0,0,cv.width,cv.height); return cv.toDataURL('image/jpeg',.78);
+}
+
+/* ================= Lesson player ================= */
+function continueLesson(){
+  if(S.pos && LESSONS.find(l=>l.id===S.pos.id) && !S.done[S.pos.id]) return openLesson(S.pos.id, S.pos.slide);
+  const nl=nextLesson(); if(nl) return openLesson(nl.id,0);
+  tab='lessons'; flow=null; lesson=null; render();
+  modal(`<span class="e">🏆</span><h2>You finished every lesson!</h2><p style="font-size:19px;font-weight:700">You are a Tooth Bravery champion. Pick any lesson to watch again.</p><button class="btn purple" onclick="closeModal()">OK ✨</button>`);
+  say('You finished every lesson! You are a Tooth Bravery champion!');
+}
+function openLesson(id, slide=0){ lesson={id, slide, quiz:false, picked:null}; flow=null; render(); document.querySelector('main').scrollTop=0; }
+function lessonBack(){ if(lesson.quiz){ lesson.quiz=false; render(); return; } if(lesson.slide>0){ lesson.slide--; saveLessonPos(); render(); return; } lesson=null; go('lessons'); }
+function saveLessonPos(){ S.pos={id:lesson.id, slide:lesson.slide}; save(); }
+function renderLesson(){
+  const L=LESSONS.find(l=>l.id===lesson.id), n=L.slides.length;
+  const dots=`<div class="dots">${[...L.slides,0].map((_,i)=>`<i class="${(lesson.quiz?n:lesson.slide)>=i?'on':''}"></i>`).join('')}</div>`;
+  if(lesson.quiz){
+    const Q=L.quiz;
+    view.innerHTML=`${dots}<div class="card"><div class="fairy-row">${fairy(80)}<h2 style="margin:0">Quiz time! 🌟</h2></div>
+      <p class="slide-text" style="text-align:left">${Q.q}</p>
+      ${Q.o.map((o,i)=>`<button class="opt ${lesson.picked===i?(i===Q.c?'right':'wrong'):''}" data-o="${i}">${o}</button>`).join('')}
+      ${lesson.picked===Q.c?`<div class="bubble" style="margin-top:6px">✅ ${Q.why}</div>
+        <button class="big-btn" id="finish" style="margin-top:16px">🌟 Finish lesson</button>`:''}
+      ${lesson.picked!=null&&lesson.picked!==Q.c?`<p class="note" style="font-size:17px">Not quite. Try another one! 💜</p>`:''}</div>
+      <button class="btn ghost" id="back" style="width:100%">⬅ Back</button>`;
+    document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+      if(lesson.picked===Q.c) return;
+      lesson.picked=+b.dataset.o;
+      if(lesson.picked===Q.c){ sfx.win(); render(); say('Yes! '+Q.why); } else { sfx.oops(); render(); say('Not quite. Try another one!'); } });
+    const fin=document.getElementById('finish'); if(fin) fin.onclick=finishLesson;
+    document.getElementById('back').onclick=()=>{ sfx.tap(); lessonBack(); };
+    if(lesson.picked==null) say(Q.q+' '+Q.o.join('? or ')+'?');
+    return;
+  }
+  const s=L.slides[lesson.slide];
+  view.innerHTML=`${dots}<div class="card">
+      <div class="fairy-row" style="margin-bottom:6px">${fairy(64)}<h2 style="margin:0;flex:1">${L.e} ${L.title}</h2>
+        <button class="btn ghost" id="readBtn" style="flex:0 0 auto;padding:10px 14px">🔊</button></div>
+      ${s.breathe?`<div class="breathe-wrap"><div class="breathe" id="bc">🌸</div><div class="breathe-text" id="bt">Ready?</div>
+        <button class="btn purple" id="bstart">▶ Start breathing</button></div>`:`<div class="slide-art">${s.a}</div>`}
+      <p class="slide-text">${s.t}</p></div>
+    <div class="row"><button class="btn ghost" id="back">⬅ Back</button>
+      <button class="btn green" id="next" style="flex:2">${lesson.slide===n-1?'Quiz time! 🌟':'Next ➜'}</button></div>`;
+  document.getElementById('readBtn').onclick=()=>say(s.t);
+  document.getElementById('back').onclick=()=>{ sfx.tap(); lessonBack(); };
+  document.getElementById('next').onclick=()=>{ sfx.tap(); stopBreathe();
+    if(lesson.slide===n-1){ lesson.quiz=true; lesson.picked=null; } else lesson.slide++;
+    saveLessonPos(); render(); document.querySelector('main').scrollTop=0; };
+  const bs=document.getElementById('bstart');
+  if(bs) bs.onclick=()=>{ bs.style.display='none'; runBreathing(s.breathe, document.getElementById('bc'), document.getElementById('bt'), ()=>{ bs.style.display=''; bs.textContent='🔁 Again'; }); };
+  saveLessonPos();
+  say(s.t);
+}
+function finishLesson(){
+  const L=LESSONS.find(l=>l.id===lesson.id), first=!S.done[L.id];
+  S.done[L.id]=true; S.pos=null; if(first) S.stars+=2; save();
+  const nl=nextLesson(); lesson=null; tab='lessons'; render(); sparkles();
+  modal(`<div class="flyin">${fairy(140)}</div><h2>Lesson done! ${first?'+2 ⭐':''}</h2>
+    <p style="font-size:20px;font-weight:800">${L.e} ${L.title}</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="mhome">🏠 Home</button>
+    ${nl?`<button class="btn purple" id="mnext" style="flex:2">Next: ${nl.e} ${nl.title}</button>`:''}</div>`);
+  say(`Lesson done! You are getting braver and braver!`);
+  document.getElementById('mhome').onclick=()=>{ closeModal(); go('home'); };
+  const mn=document.getElementById('mnext'); if(mn) mn.onclick=()=>{ closeModal(); openLesson(nl.id,0); };
+}
+function renderLessons(){
+  const nl=nextLesson();
+  view.innerHTML=`${fairySays('Pick a lesson! The one with the gold border is next. ✨',80)}
+    <div class="card lesson-list">${LESSONS.map((l,i)=>`<div class="item ${nl&&nl.id===l.id?'next':''}" data-l="${l.id}">
+      <span class="e">${l.e}</span><span class="t">${i+1}. ${l.title}</span><span>${S.done[l.id]?'✅':'▶'}</span></div>`).join('')}</div>`;
+  document.querySelectorAll('[data-l]').forEach(d=>d.onclick=()=>{ sfx.tap(); openLesson(d.dataset.l, S.pos&&S.pos.id===d.dataset.l?S.pos.slide:0); });
+}
+
+/* ================= Breathing ================= */
+function stopBreathe(){ clearTimeout(breatheTimer); breatheTimer=null; }
+function runBreathing(rounds, circle, text, done){
+  stopBreathe(); let r=0;
+  const inhale=()=>{ if(!circle.isConnected) return; circle.className='breathe in'; circle.textContent='🌸'; text.textContent='Smell the flower… 🌸'; say('Smell the flower');
+    breatheTimer=setTimeout(exhale,4000); };
+  const exhale=()=>{ if(!circle.isConnected) return; circle.className='breathe out'; circle.textContent='🕯️'; text.textContent='Blow out the candle… 🕯️'; say('Blow out the candle');
+    breatheTimer=setTimeout(()=>{ r++; if(r<rounds) inhale(); else { text.textContent='Great job! You are calm and brave. 💜'; say('Great job! You are calm and brave.'); sfx.twinkle(); done&&done(); } },5000); };
+  inhale();
+}
+function renderCalm(){
+  view.innerHTML=`${fairySays('Feeling scared? That\'s okay. Let\'s breathe together.',90)}
+    <div class="card"><div class="breathe-wrap"><div class="breathe" id="bc">🌸</div><div class="breathe-text" id="bt">Ready?</div>
+    <button class="big-btn" id="bstart" style="max-width:420px">▶ Start breathing</button></div></div>`;
+  const bs=document.getElementById('bstart');
+  bs.onclick=()=>{ sfx.tap(); bs.style.display='none'; runBreathing(5, document.getElementById('bc'), document.getElementById('bt'), ()=>{ bs.style.display=''; bs.textContent='🔁 Again'; }); };
+}
+function openCalm(){
+  stopSpeak();
+  modal(`${fairy(90)}<h2>It's okay to feel scared 💜</h2>
+    <div class="breathe-wrap"><div class="breathe" id="mbc">🌸</div><div class="breathe-text" id="mbt">Breathe with me</div></div>
+    <button class="btn purple" style="width:100%" onclick="stopBreathe();closeModal()">I feel better 😊</button>`);
+  runBreathing(3, document.getElementById('mbc'), document.getElementById('mbt'));
+}
+
+/* ================= Pillow & fairy coins ================= */
+function coinSvg(s=56){
+  return `<svg width="${s}" height="${s}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/>
+    <circle cx="30" cy="30" r="20" fill="none" stroke="#FFE082" stroke-width="2.5"/>
+    <path fill="#fff" stroke="#FF8F00" stroke-width="1.5" d="M21,24 C21,18 27,18 30,21 C33,18 39,18 39,24 C39,31 38,34 37,40 C36.5,43 33.5,43 33,40 L31.5,35 C31,34 29,34 28.5,35 L27,40 C26.5,43 23.5,43 23,40 C22,34 21,31 21,24z"/></svg>`;
+}
+function bedroom(){
+  return `<div class="bedroom" id="room">
+    <div class="sky">☀️</div><div class="stars">✨ ⭐ ✨ ⭐</div>
+    <svg viewBox="0 0 400 260" class="bed">
+      <rect x="30" y="30" width="340" height="150" rx="28" fill="#A1887F"/><rect x="48" y="48" width="304" height="110" rx="18" fill="#BCAAA4"/>
+      <rect x="10" y="150" width="380" height="90" rx="20" fill="#F8BBD0"/>
+      <rect x="10" y="182" width="380" height="70" rx="18" fill="#9575CD"/><path d="M10 200 H390" stroke="#B39DDB" stroke-width="6"/>
+      <ellipse cx="200" cy="150" rx="125" ry="44" fill="#fff" stroke="#D1C4E9" stroke-width="4"/>
+      <path d="M100 150 Q200 118 300 150" stroke="#EDE7F6" stroke-width="7" fill="none"/>
+    </svg>
+    <div class="zzz">Z z z…</div>
+    <div class="ptooth" id="ptooth">🦷</div>
+    <div class="pcoin" id="pcoin">${coinSvg(90)}</div>
+    <div class="pfairy" id="pfairy">${fairy(170)}</div>
+    <div class="ptext" id="ptext"></div>
+  </div>`;
+}
+let pillowBusy=false;
+function renderPillow(){
+  pillowBusy=false;
+  const waiting=S.pillowTeeth||0, coins=S.coins||0;
+  view.innerHTML=`${fairySays(waiting
+      ? `You have ${waiting>1?waiting+' teeth':'a tooth'} for the pillow! Put it under, and I'll come to visit. ✨`
+      : 'This is your pillow! When a tooth comes out, put it here and I will leave a fairy coin. 🪙',80)}
+    <div class="card">${bedroom()}
+      ${waiting?`<button class="big-btn" id="putTooth" style="margin-top:16px">🦷 Put my tooth under the pillow</button>`
+               :`<p class="note center" style="font-size:16px">No tooth waiting right now. When you get a new gap, come back here!</p>`}</div>
+    <div class="card"><h3>My fairy coins: ${coins}</h3>
+      ${coins?`<div class="coins">${Array.from({length:Math.min(coins,40)},()=>coinSvg(46)).join('')}${coins>40?`<b>+${coins-40}</b>`:''}</div>`
+             :'<p class="note">No coins yet. Twinkle can\'t wait to give you your first one!</p>'}</div>`;
+  const b=document.getElementById('putTooth'); if(b) b.onclick=()=>{ b.style.display='none'; fairyVisit(); };
+  say(waiting?`You have a tooth for the pillow! Put it under, and I'll come to visit.`:'This is your pillow! When a tooth comes out, put it here and I will leave a fairy coin.');
+}
+async function fairyVisit(){
+  if(pillowBusy) return; pillowBusy=true;
+  const $=id=>document.getElementById(id), room=$('room'), t=$('ptooth'), txt=$('ptext');
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const alive=()=>room.isConnected;
+  const line=(s)=>{ txt.textContent=s; say(s); };
+  try{
+    t.classList.add('show'); sfx.tap(); await wait(900); if(!alive()) return;
+    t.classList.add('under'); await wait(1400); if(!alive()) return;
+    line('Your tooth is under the pillow! Now it is night time. Close your eyes…');
+    room.classList.add('night'); await wait(3500); if(!alive()) return;
+    for(const n of ['3','2','1']){ line(n+'…'); tone(660,.15,'sine'); await wait(1100); if(!alive()) return; }
+    $('pfairy').classList.add('at'); sfx.twinkle(); line('Twinkle is coming! ✨'); await wait(2300); if(!alive()) return;
+    $('pcoin').classList.add('show'); sfx.win(); await wait(900); if(!alive()) return;
+    $('pfairy').classList.add('gone'); room.classList.remove('night');
+    line('Good morning! Look, Twinkle left a fairy coin! Tap it!');
+    $('pcoin').classList.add('tap');
+    $('pcoin').onclick=()=>{
+      S.coins=(S.coins||0)+1; S.pillowTeeth=Math.max(0,(S.pillowTeeth||0)-1); S.stars+=2; save();
+      sfx.win(); sparkles(); pillowBusy=false;
+      modal(`<span class="e">${coinSvg(110)}</span><h2>A fairy coin for you! +2 ⭐</h2>
+        <p style="font-size:20px;font-weight:800">Thank you for your brave tooth${S.name?', '+esc(S.name):''}! You have ${S.coins} fairy coin${S.coins>1?'s':''} now.</p>
+        <button class="btn purple" style="width:100%" onclick="closeModal();render()">Yay! 💜</button>`);
+      say(`A fairy coin for you! Thank you for your brave tooth!`);
+    };
+  } finally { if(!room.isConnected) pillowBusy=false; }
+}
+
+/* ================= Diary ================= */
+function renderDiary(){
+  const E=[...S.entries].reverse();
+  view.innerHTML=`${fairySays('This is your smile diary! Look how your teeth change. 📔',80)}
+    ${E.length?`<div class="diary">${E.map(e=>`<div class="dcard" data-e="${e.id}">
+      ${e.photo?`<div class="th" data-photo="${e.photo}">📷</div>`:`<div class="th">😁</div>`}
+      <div style="margin-top:6px">🕳️ ${e.gaps} gap${e.gaps===1?'':'s'}</div><small>${fmtDate(e.date)}</small></div>`).join('')}</div>`
+      :`<div class="card center"><p style="font-size:19px;font-weight:800">No check-ins yet. Start one from Home! ✨</p></div>`}`;
+  document.querySelectorAll('[data-e]').forEach(d=>d.onclick=()=>openEntry(+d.dataset.e));
+}
+function openEntry(id){
+  const e=S.entries.find(x=>x.id===id); if(!e) return;
+  modal(`<h2>${fmtDate(e.date)}</h2>
+    ${e.photo?`<img class="photo" data-photo="${e.photo}">`:`<div class="photo-ph">😁<span>No photo</span></div>`}
+    <p style="font-size:22px;font-weight:900">🕳️ ${e.gaps} gap${e.gaps===1?'':'s'}</p>
+    <div class="row"><button class="btn ghost" onclick="askDelete(${e.id})">🗑️ Delete</button><button class="btn purple" onclick="closeModal()">Close</button></div>`);
+  loadPhotos();
+}
+function askDelete(id){
+  modal(`<span class="e">🗑️</span><h2>Delete this check-in and its photo?</h2><p class="note">This can't be undone.</p>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">No</button><button class="btn red" onclick="delEntry(${id})">Delete</button></div>`);
+}
+async function delEntry(id){
+  const e=S.entries.find(x=>x.id===id); if(e&&e.photo){ try{ await DB.del(e.photo); }catch(_){} }
+  S.entries=S.entries.filter(x=>x.id!==id); save(); closeModal(); render();
+}
+
+/* ================= Grown-ups ================= */
+let unlocked=false;
+function renderGrown(){
+  if(!unlocked){
+    const a=6+Math.floor(Math.random()*4), b=6+Math.floor(Math.random()*4);
+    view.innerHTML=`<div class="card center"><span style="font-size:60px">🔒</span><h2>Grown-ups only</h2>
+      <p style="font-size:22px;font-weight:800">What is ${a} × ${b}?</p>
+      <input type="text" id="ans" inputmode="numeric" style="text-align:center;max-width:200px">
+      <div style="margin-top:12px"><button class="btn green" id="ok">Unlock</button></div></div>`;
+    document.getElementById('ok').onclick=()=>{ if(+document.getElementById('ans').value===a*b){ unlocked=true; renderGrown(); } else { sfx.oops(); renderGrown(); } };
+    return;
+  }
+  view.innerHTML=`
+    <div class="card"><h3>Settings</h3>
+      <div class="toggle">Child's name <input type="text" id="cn" value="${esc(S.name||'')}" maxlength="16" style="max-width:220px;font-size:18px;padding:8px 12px"></div>
+      <div class="toggle">Sounds <button class="btn ${S.sound?'green':'ghost'}" id="snd">${S.sound?'On':'Off'}</button></div>
+      <div class="toggle">🧚 Twinkle reads aloud <button class="btn ${S.voice?'green':'ghost'}" id="vc">${S.voice?'On':'Off'}</button></div></div>
+    <div class="card"><h3>For parents</h3>
+      <p style="font-weight:600;margin-top:0">Baby teeth usually start getting loose around age 6–7, often the lower front teeth first. The app encourages gentle, child-led wiggling and never tells the child to pull a tooth.</p>
+      <div class="warn">See a dentist if:
+        <ul class="tips">
+          <li>a <b>grown-up (permanent) tooth</b> is knocked out: go immediately; if possible put it back in the socket or keep it in milk</li>
+          <li>a baby tooth is knocked out or broken by an injury</li>
+          <li>bleeding doesn't stop after about 15 minutes of firm pressure with gauze</li>
+          <li>there is swelling, fever, or pain that keeps going</li>
+          <li>a new tooth comes in behind a baby tooth ("shark teeth") and the baby tooth still isn't loose after a couple of months</li>
+        </ul></div>
+      <p class="note">This app is for comfort and learning, not medical advice.</p></div>
+    <div class="card"><h3>Pillow</h3><p class="note">Tooth waiting: ${S.pillowTeeth||0} · Fairy coins: ${S.coins||0}</p>
+      <button class="btn ghost" id="addTooth" style="width:100%">🦷 Add a tooth to the pillow</button></div>
+    <div class="card"><h3>Lessons</h3><button class="btn ghost" id="relessons" style="width:100%">Reset lesson progress</button></div>
+    <div class="card"><h3>About</h3><p style="font-weight:800;margin:0">Tooth Bravery version ${esc(appVersion())}</p>
+      <p class="note">Photos are stored only on this tablet, inside the app. Nothing is uploaded.</p></div>
+    <div class="card"><h3>Danger zone</h3><button class="btn red" id="wipe" style="width:100%">Delete ALL data and photos</button></div>`;
+  const cn=document.getElementById('cn'); cn.onchange=()=>{ S.name=cn.value.trim(); save(); render(); };
+  document.getElementById('snd').onclick=()=>{ S.sound=!S.sound; save(); renderGrown(); };
+  document.getElementById('vc').onclick=()=>{ S.voice=!S.voice; save(); renderGrown(); if(S.voice) say('Hi! I will read for you.'); };
+  document.getElementById('addTooth').onclick=()=>{ S.pillowTeeth=(S.pillowTeeth||0)+1; save(); sfx.twinkle(); renderGrown(); };
+  document.getElementById('relessons').onclick=()=>modal(`<span class="e">📖</span><h2>Reset lesson progress?</h2><p class="note">Stars are kept.</p>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn red" onclick="S.done={};S.pos=null;save();closeModal();render()">Reset</button></div>`);
+  document.getElementById('wipe').onclick=()=>modal(`<span class="e">⚠️</span><h2>Delete every check-in, photo, star and lesson?</h2><p class="note">This can't be undone.</p>
+    <div class="row"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn red" onclick="wipeAll()">Delete all</button></div>`);
+}
+async function wipeAll(){ try{ await DB.clear(); }catch(e){} S={...DEF,entries:[],done:{}}; save(); closeModal(); go('home'); }
+
+/* ================= Modal & sparkles ================= */
+function modal(html){ closeModal(); const o=document.createElement('div'); o.className='overlay'; o.innerHTML=`<div class="modal">${html}</div>`;
+  o.onclick=e=>{ if(e.target===o){ stopBreathe(); closeModal(); } }; document.body.appendChild(o); modalOpen=o; }
+function closeModal(){ if(modalOpen){ modalOpen.remove(); modalOpen=null; } }
+function sparkles(){ const em=['✨','⭐','🦷','💜','🌟','🧚'];
+  for(let i=0;i<36;i++){ const s=document.createElement('div'); s.className='sparkle'; s.textContent=em[i%em.length]; s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(2+Math.random()*2)+'s'; s.style.animationDelay=(Math.random()*.6)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),5000); } }
+
+render();
+</script>
+</body>
+</html>
