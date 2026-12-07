@@ -62,6 +62,16 @@ The first build creates your own signing key (`toothbravery-release.keystore`
 plus a password in `signing.env`). Neither is committed. Keep them: Android only
 installs an update over an app signed with the same key.
 
+## Twinkle's voice
+
+Twinkle's lines are recorded clips (`assets/voice/`), not live text-to-speech, so
+they sound natural and still work offline. They were made with Audio8-TTS
+(Realistic-Air, fine-tuned for Kazakh as `audio8-kk-v1`) by cloning the voice of
+LibriTTS-R speaker 1116 (LibriTTS-R, CC BY 4.0, Koizumi et al. 2023). Every clip
+was checked with Whisper large-v3 and re-generated until it matched the script.
+Anything without a clip, such as a new line added later, falls back to the
+device's text-to-speech.
+
 ## How it's made
 
 - `assets/index.html`: the whole app (HTML, CSS and JavaScript in one file).

@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".png")) return "image/png";
         if (path.endsWith(".svg")) return "image/svg+xml";
+        if (path.endsWith(".ogg")) return "audio/ogg";
         return "application/octet-stream";
     }
 
