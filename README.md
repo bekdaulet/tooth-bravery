@@ -17,13 +17,16 @@ No accounts, no ads, no internet. Photos stay on the device.
   2. 🕳️ **Gap button.** "How many gaps do you have?" The child writes the
      number on a big number pad.
   3. 📖 **Continue lesson.** It picks up exactly where they left off.
-- **Six short lessons, each ending with a quiz.** Twinkle reads them aloud:
+- **Nine short lessons, each ending with a quiz.** Twinkle reads them aloud:
   - Why teeth wiggle
   - Does it hurt?
   - You're the boss of your tooth
   - Brave breathing
   - When the tooth comes out
   - Hello, big tooth
+  - Why let your tooth go? (what happens if a wiggly tooth stays too long)
+  - Brave eating (other side, small bites, soft and cold foods)
+  - A tiny drop is okay (for kids who are scared of blood)
 
   The app never tells a child to pull a tooth. The message is "your tooth knows
   when it's ready."
@@ -33,6 +36,9 @@ No accounts, no ads, no internet. Photos stay on the device.
   tap and collect.
 - **🌬️ "I feel scared" button** on every lesson and check-in screen. It opens a
   guided breathing exercise ("smell the flower, blow out the candle").
+- **🍽️ "I ate bravely!" button.** Children who are scared of a wiggly tooth (or
+  of blood) sometimes stop eating. Every meal earns a star and praise from
+  Twinkle, and three meals in a day make a "super eater".
 - **📔 Smile diary.** Every check-in, with its date, photo and gap count.
 - **🔒 Grown-ups area:** when to see a dentist, voice and sound switches, a
   button to add a tooth to the pillow by hand, and delete all data.

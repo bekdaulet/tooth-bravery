@@ -140,6 +140,14 @@
   @keyframes blow{0%,40%{opacity:0;transform:translateX(0)}60%{opacity:1}100%{opacity:0;transform:translateX(120px)}}
   .a-drop{animation:drop 1.6s ease-in infinite;opacity:0}
   @keyframes drop{0%{transform:translateY(-40px);opacity:0}15%{opacity:1}90%{opacity:1}100%{transform:translateY(120px);opacity:0}}
+  .a-balloon{position:absolute;left:42%;top:40%;width:90px;height:140px;animation:float-away 5s ease-in infinite}
+  @keyframes float-away{0%,15%{transform:translate(0,0)}100%{transform:translate(40px,-260px) rotate(8deg)}}
+  .a-wave2{animation:rock .6s ease-in-out infinite;transform-origin:50% 100%}
+  .a-shrink{animation:shrink 3s ease-in-out infinite}
+  @keyframes shrink{0%{transform:scale(1.2)}60%,100%{transform:scale(.3)}}
+  .a-num{animation:numin 3s ease-out infinite;opacity:0}
+  @keyframes numin{0%{opacity:0;transform:scale(.4)}20%,80%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  .idle-chew{animation:chew .5s ease-in-out infinite alternate}  @keyframes chew{to{transform:scale(1.1,.88)}}
   .a-fall{animation:fall2 2.6s ease-in infinite}
   @keyframes fall2{0%{transform:translateY(-70px) rotate(0)}50%,100%{transform:translateY(120px) rotate(300deg)}}
   .a-boxcatch{animation:catch 2.6s ease-in-out infinite;transform-origin:50% 100%}
@@ -250,7 +258,10 @@ const quizLine=Q=>`${Q.q} ${Q.o.slice(0,-1).join(', ')}, or ${Q.o[Q.o.length-1]}
 let clipSrc=null, clipCache={};
 // Unlock audio on the first touch (browsers keep it locked until then).
 document.addEventListener('pointerdown',()=>{ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} },{capture:true});
-function stopClip(){ try{ if(clipSrc){ clipSrc.onended=null; clipSrc.stop(); } }catch(e){} clipSrc=null; }
+const voiceInfo={last:'', err:''};
+let clipEl=null;
+function playEl(file){ if(clipEl){ try{ clipEl.pause(); }catch(e){} } clipEl=new Audio('voice/'+file); return clipEl.play(); }
+function stopClip(){ if(clipEl){ try{ clipEl.pause(); }catch(e){} clipEl=null; } try{ if(clipSrc){ clipSrc.onended=null; clipSrc.stop(); } }catch(e){} clipSrc=null; }
 async function playClip(file){
   AC=AC||new (window.AudioContext||window.webkitAudioContext)();
   if(AC.state==='suspended') AC.resume().catch(()=>{});   // never wait: plays as soon as audio is unlocked
@@ -268,7 +279,8 @@ function voiceLines(){
     'Smell the flower','Blow out the candle','Great job! You are calm and brave.',
     "You have a tooth for the pillow! Put it under, and I'll come to visit.",'This is your pillow! When a tooth comes out, put it here and I will leave a fairy coin.',
     'Your tooth is under the pillow! Now it is night time. Close your eyes…','Twinkle is coming! ✨','Good morning! Look, Twinkle left a fairy coin! Tap it!',
-    'A fairy coin for you! Thank you for your brave tooth!','Hi! I will read for you.'];
+    'A fairy coin for you! Thank you for your brave tooth!','Hi! I will read for you.',
+    'Which meal did you eat?','Yum! Brave eating makes your big teeth strong!','Three brave meals today! You are a super eater!'];
   LESSONS.forEach(l=>{ l.slides.forEach(s=>L.push(s.t)); L.push(quizLine(l.quiz)); L.push('Yes! '+l.quiz.why); });
   for(let n=0;n<=20;n++) L.push(String(n));
   for(let n=1;n<=20;n++) L.push(savedLine(n));
@@ -278,7 +290,12 @@ function say(text){
   if(!voiceOn()) return;
   stopClip();
   const file=window.VOICE&&window.VOICE[voiceKey(text)];
-  if(file){ playClip(file).catch(()=>ttsSay(text)); return; }
+  if(file){ playClip(file).then(()=>{ voiceInfo.last='recorded (Web Audio)'; })
+      .catch(e=>{ voiceInfo.err='Web Audio: '+(e&&e.message||e);
+        playEl(file).then(()=>{ voiceInfo.last='recorded (audio element)'; })
+          .catch(e2=>{ voiceInfo.err+=' | audio element: '+(e2&&e2.message||e2); voiceInfo.last='device voice (fallback)'; ttsSay(text); }); });
+    return; }
+  voiceInfo.last='device voice (no clip for this line)';
   ttsSay(text);
 }
 function ttsSay(text){
@@ -353,6 +370,29 @@ const LESSONS=[
    {a:'〰️', t:'New big teeth have bumpy edges, like little waves. That is normal!'},
    {a:'🪥', t:'Brush your new tooth gently, morning and night. It has to last your whole life!'}],
   quiz:{q:'When should you brush your teeth?', o:['Once a week','Morning and night','Never'], c:1, why:'Super! Morning and night keeps big teeth strong.'}},
+ {id:'letgo', e:'🎈', title:'Why let your tooth go?', slides:[
+   {a:'👋🦷', t:'Your baby tooth did a great job for many years. Now its job is done, and it is ready to say goodbye.'},
+   {a:'🦷⬆️', t:'The big tooth is waiting right underneath. It needs the space to come out straight.'},
+   {a:'🦈', t:'If a wiggly tooth stays too long, the big tooth may grow in behind it, like a shark with two rows of teeth!'},
+   {a:'🧑‍⚕️', t:'Then a dentist might need to help. So when your tooth is ready, letting it go is the easy way.'},
+   {a:'🎈', t:'Letting go is brave. A ready tooth comes out easily, and your big tooth can grow nice and straight.'}],
+  quiz:{q:'What happens if a wiggly tooth stays too long?', o:['Nothing ever','The big tooth may grow in behind it','The tooth turns into gold'], c:1, why:'Letting it go gives the big tooth room.'}},
+ {id:'eat', e:'🍽️', title:'Brave eating', slides:[
+   {a:'💪🍽️', t:'Your body needs food to grow, and to build your strong new teeth. So we keep eating, even with a wiggly tooth!'},
+   {a:'↔️😋', t:'Here is a trick: chew on the other side of your mouth, away from the wiggly tooth.'},
+   {a:'🔪🍎', t:'Ask a grown-up to cut your food into small pieces. Small bites are easy and gentle.'},
+   {a:'🍌🥣🍝', t:'Soft foods are great: bananas, yogurt, pasta, soup and rice. Cold yogurt feels nice, too!'},
+   {a:'🎁', t:'If your tooth comes out while you eat, that is a happy surprise! Spit it out, and keep it for me.'},
+   {a:'😮👌', t:'Even if you swallow it by accident, that is okay! It is tiny and passes through your tummy. I will still bring a coin.'}],
+  quiz:{q:'How can you eat with a wiggly tooth?', o:['Stop eating','Chew on the other side with small bites','Only drink juice'], c:1, why:'That\'s it! Other side, small bites, brave tummy.'}},
+ {id:'drop', e:'💧', title:'A tiny drop is okay', slides:[
+   {a:'🦷✨', t:'When a tooth is really ready, it often comes out with no blood at all, or just a tiny drop.'},
+   {a:'💧', t:'A tiny drop mixed with spit looks bigger than it really is. It is less than a scraped knee.'},
+   {a:'🦸', t:'Blood is your body\'s helper. It comes to close the little spot, so it can heal fast.'},
+   {a:'🧻', t:'Bite gently on a clean tissue for a few minutes while you count slowly. Then it stops. You did it!'},
+   {a:'🧊', t:'A sip of cold water or a cold yogurt afterwards feels nice and calm.'},
+   {a:'🌸🕯️', t:'If you feel scared, do brave breathing: smell the flower, blow the candle. I am right here with you.'}],
+  quiz:{q:'What do you do if you see a tiny drop of blood?', o:['Bite on a clean tissue and breathe','Stop eating forever','Run and hide'], c:0, why:'Tissue, slow breathing, and it stops. So brave!'}},
 ];
 const doneCount=()=>LESSONS.filter(l=>S.done[l.id]).length;
 const nextLesson=()=>LESSONS.find(l=>!S.done[l.id]);
@@ -366,9 +406,16 @@ const SLIDE_ANIM={
   'boss:0':'crown','boss:1':'soap','boss:2':'tonguewiggle','boss:3':'stop',
   'breathe:0':'mood','breathe:1':'flower','breathe:2':'candle',
   'out:0':'toothpop','out:1':'rinse','out:2':'box','out:3':'fairyfly',
-  'new:0':'tonguegap','new:1':'emerge','new:2':'wave','new:3':'brush'};
+  'new:0':'tonguegap','new:1':'emerge','new:2':'wave','new:3':'brush',
+  'letgo:0':'rock','letgo:1':'push','letgo:2':'bob','letgo:3':'bob','letgo:4':'balloon',
+  'eat:0':'flex','eat:1':'chew','eat:2':'pop','eat:3':'bounce','eat:4':'toothpop','eat:5':'bob',
+  'drop:0':'sparkletooth','drop:1':'shrinkdrop','drop:2':'flex','drop:3':'count','drop:4':'squeeze','drop:5':'flower'};
 const sp=(e,cls,style='')=>`<span class="${cls}" style="${style}">${e}</span>`;
 const SCENES={
+  balloon:()=>`<div class="scene"><div class="a-balloon">${sp('🎈','','left:0;top:0;font-size:80px;position:absolute')}${sp('🦷','','left:14px;top:78px;font-size:52px;position:absolute')}</div>${sp('👋','a-wave2','left:14%;top:60%;font-size:64px')}</div>`,
+  sparkletooth:()=>`<div class="scene">${sp('🦷','idle-bob','left:40%;top:24%;font-size:100px')}${sp('✨','a-spark','left:22%;top:14%;font-size:44px')}${sp('✨','a-spark d2','left:68%;top:20%;font-size:38px')}${sp('✨','a-spark d3','left:30%;top:66%;font-size:34px')}</div>`,
+  shrinkdrop:()=>`<div class="scene">${sp('💧','a-shrink','left:40%;top:18%;font-size:110px')}${sp('🦵','','left:72%;top:52%;font-size:60px;opacity:.5')}</div>`,
+  count:()=>`<div class="scene">${sp('🧻','idle-squeeze','left:16%;top:30%;font-size:100px')}${sp('1','a-num','left:56%;top:30%;font-size:56px;font-weight:900;color:#7E57C2')}${sp('2','a-num d2','left:68%;top:30%;font-size:56px;font-weight:900;color:#7E57C2')}${sp('3…','a-num d3','left:80%;top:30%;font-size:56px;font-weight:900;color:#7E57C2')}${sp('💯','a-coin','left:64%;top:60%;font-size:50px')}</div>`,
   push:()=>`<svg viewBox="0 0 200 170" class="scene-svg">
       <rect x="0" y="62" width="200" height="108" rx="14" fill="#F8BBD0"/><rect x="0" y="56" width="200" height="16" rx="8" fill="#F06292"/>
       <g class="big-rise"><path d="${TOOTH_D}" transform="translate(13.6,48) scale(1.6)" fill="#fff" stroke="#9575CD" stroke-width="1.4"/></g>
@@ -451,12 +498,17 @@ function renderHome(){
       <button class="btn ghost" id="bGap">🕳️ Gap button</button>
       <button class="btn ghost" id="bLesson">📖 Continue lesson</button>
     </div>
+    <div class="card" style="margin-top:16px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1"><b style="font-size:19px">Brave meals today:</b>
+        <div style="font-size:30px;min-height:36px">${mealsToday().map(m=>MEALS.find(x=>x.id===m.meal).e).join(' ')||'<span class="note">none yet</span>'}</div></div>
+      <button class="btn green" id="bEat" style="flex:0 0 auto;font-size:20px">🍽️ I ate bravely!</button></div>
     <p class="note center" style="margin-top:20px">${nl?`Next lesson: ${nl.e} ${nl.title}`:'All lessons done! 🏆'} · version ${esc(appVersion())}</p>`;
   const bp=document.getElementById('bPillow'); if(bp) bp.onclick=()=>{ sfx.twinkle(); go('pillow'); };
   document.getElementById('checkin').onclick=()=>{ sfx.twinkle(); startFlow('photo'); };
   document.getElementById('bPhoto').onclick=()=>{ sfx.tap(); startFlow('photo'); };
   document.getElementById('bGap').onclick=()=>{ sfx.tap(); startFlow('gap'); };
   document.getElementById('bLesson').onclick=()=>{ sfx.tap(); continueLesson(); };
+  document.getElementById('bEat').onclick=()=>{ sfx.tap(); askMeal(); };
   say("Hi! I'm Twinkle, the Tooth Fairy. Let's be brave together!");
 }
 function askName(){
@@ -678,6 +730,38 @@ function openCalm(){
   runBreathing(3, document.getElementById('mbc'), document.getElementById('mbt'));
 }
 
+/* ================= Brave eating ================= */
+const MEALS=[{id:'b',e:'🍳',n:'Breakfast'},{id:'l',e:'🍝',n:'Lunch'},{id:'d',e:'🍲',n:'Dinner'},{id:'s',e:'🍎',n:'Snack'}];
+const mealsToday=()=>(S.meals||[]).filter(m=>new Date(m.t).toDateString()===new Date().toDateString());
+function askMeal(){
+  modal(`${fairy(90)}<h2>Which meal did you eat?</h2>
+    <div class="row">${MEALS.map(m=>`<button class="opt" style="text-align:center;margin:0" data-meal="${m.id}"><span style="font-size:46px;display:block">${m.e}</span>${m.n}</button>`).join('')}</div>`);
+  say('Which meal did you eat?');
+  document.querySelectorAll('[data-meal]').forEach(b=>b.onclick=()=>{
+    S.meals=(S.meals||[]).concat({t:Date.now(),meal:b.dataset.meal}); S.stars+=1;
+    const today=new Date().toDateString(), main=new Set(mealsToday().map(m=>m.meal).filter(m=>m!=='s'));
+    S.superDays=S.superDays||[]; const superNow=main.size===3 && !S.superDays.includes(today);
+    if(superNow){ S.superDays.push(today); S.stars+=2; }
+    save(); closeModal(); render(); sfx.win(); sparkles();
+    const line=superNow?'Three brave meals today! You are a super eater!':'Yum! Brave eating makes your big teeth strong!';
+    modal(`<div class="flyin">${fairy(130)}</div><h2>${superNow?'Super eater! +3 ⭐':'Brave eating! +1 ⭐'}</h2>
+      <p style="font-size:20px;font-weight:800">${line}</p><button class="btn purple" style="width:100%" onclick="closeModal()">Yay! 💜</button>`);
+    say(line);
+  });
+}
+async function voiceTest(){
+  const st=document.getElementById('vtStatus'), out=[`App version: ${appVersion()}`];
+  const n=window.VOICE?Object.keys(window.VOICE).length:0; out.push(`Recorded clips in app: ${n}`);
+  const file=n&&window.VOICE[voiceKey("Hi! I'm Twinkle, the Tooth Fairy. Let's be brave together!")];
+  if(!file){ out.push('❌ No recorded clips: this is an old version, using the device voice.'); st.innerHTML=out.map(esc).join('<br>'); ttsSay('Hi! I am Twinkle.'); return; }
+  try{ await playClip(file); out.push('✅ Recorded voice plays (Web Audio)'); }
+  catch(e){ out.push('❌ Web Audio: '+(e&&e.message||e));
+    try{ await playEl(file); out.push('✅ Recorded voice plays (audio element)'); }
+    catch(e2){ out.push('❌ Audio element: '+(e2&&e2.message||e2)); out.push('→ using the device voice instead'); ttsSay('Hi! I am Twinkle.'); } }
+  out.push('Audio: '+(AC?AC.state:'not started')+(voiceInfo.err?' · last error: '+voiceInfo.err:''));
+  st.innerHTML=out.map(esc).join('<br>');
+}
+
 /* ================= Pillow & fairy coins ================= */
 function coinSvg(s=56){
   return `<svg width="${s}" height="${s}" viewBox="0 0 60 60"><circle cx="30" cy="30" r="27" fill="#FFC107" stroke="#FF8F00" stroke-width="3"/>
@@ -800,6 +884,16 @@ function renderGrown(){
           <li>a new tooth comes in behind a baby tooth ("shark teeth") and the baby tooth still isn't loose after a couple of months</li>
         </ul></div>
       <p class="note">This app is for comfort and learning, not medical advice.</p></div>
+    <div class="card"><h3>If blood is the scary part</h3>
+      <ul class="tips">
+        <li>Keep a dark-coloured washcloth and clean gauze ready; drops look much smaller on dark cloth.</li>
+        <li>Stay calm and matter-of-fact; children read our faces. Cold water to rinse, then gauze with gentle pressure for 10–15 minutes.</li>
+        <li>Offer soft and cold foods (yogurt, banana, pasta, soup) and let them chew on the other side.</li>
+        <li>Praise every meal, however small. The "I ate bravely" button does this with stars.</li>
+      </ul>
+      <div class="warn">Call the doctor if your child refuses food for more than a day, isn't drinking, or seems unwell or losing weight. Fear of eating that lasts can need extra help.</div></div>
+    <div class="card"><h3>Twinkle's voice</h3><p class="note" id="vtStatus">Tap to check which voice the tablet plays.</p>
+      <button class="btn ghost" id="voiceTest" style="width:100%">🔊 Test Twinkle's voice</button></div>
     <div class="card"><h3>Pillow</h3><p class="note">Tooth waiting: ${S.pillowTeeth||0} · Fairy coins: ${S.coins||0}</p>
       <button class="btn ghost" id="addTooth" style="width:100%">🦷 Add a tooth to the pillow</button></div>
     <div class="card"><h3>Lessons</h3><button class="btn ghost" id="relessons" style="width:100%">Reset lesson progress</button></div>
@@ -809,6 +903,7 @@ function renderGrown(){
   const cn=document.getElementById('cn'); cn.onchange=()=>{ S.name=cn.value.trim(); save(); render(); };
   document.getElementById('snd').onclick=()=>{ S.sound=!S.sound; save(); renderGrown(); };
   document.getElementById('vc').onclick=()=>{ S.voice=!S.voice; save(); renderGrown(); if(S.voice) say('Hi! I will read for you.'); };
+  document.getElementById('voiceTest').onclick=voiceTest;
   document.getElementById('addTooth').onclick=()=>{ S.pillowTeeth=(S.pillowTeeth||0)+1; save(); sfx.twinkle(); renderGrown(); };
   document.getElementById('relessons').onclick=()=>modal(`<span class="e">📖</span><h2>Reset lesson progress?</h2><p class="note">Stars are kept.</p>
     <div class="row"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn red" onclick="S.done={};S.pos=null;save();closeModal();render()">Reset</button></div>`);
